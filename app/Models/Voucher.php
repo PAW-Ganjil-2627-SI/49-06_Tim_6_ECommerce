@@ -1,0 +1,69 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Voucher extends Model
+{
+    protected $fillable = [
+        'name',
+        'code',
+        'description',
+        'discount_type',
+        'discount_value',
+        'min_purchase',
+        'max_discount',
+        'starts_at',
+        'ends_at',
+        'usage_limit',
+        'usage_count',
+        'is_active',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'discount_value' => 'decimal:2',
+            'min_purchase' => 'decimal:2',
+            'max_discount' => 'decimal:2',
+            'starts_at' => 'datetime',
+            'ends_at' => 'datetime',
+            'usage_limit' => 'integer',
+            'usage_count' => 'integer',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    public function isAvailable(): bool
+    {
+        $now = now();
+
+        return $this->is_active
+            && $now->greaterThanOrEqualTo($this->starts_at)
+            && $now->lessThanOrEqualTo($this->ends_at)
+            && (
+                $this->usage_limit === null
+                || $this->usage_count < $this->usage_limit
+            );
+    }
+
+    public function calculateDiscount(float $purchaseAmount): float
+    {
+        if (!$this->isAvailable() || $purchaseAmount < (float) $this->min_purchase) {
+            return 0;
+        }
+
+        if ($this->discount_type === 'percentage') {
+            $discount = $purchaseAmount * ((float) $this->discount_value / 100);
+
+            if ($this->max_discount !== null) {
+                $discount = min($discount, (float) $this->max_discount);
+            }
+        } else {
+            $discount = (float) $this->discount_value;
+        }
+
+        return min($discount, $purchaseAmount);
+    }
+}
