@@ -48,3 +48,8 @@ Route::middleware(['auth', 'role:admin,staff'])->group(function () {
 Route::delete('/produk/{produk}', [ProdukController::class, 'destroy'])
     ->middleware(['auth', 'role:admin'])
     ->name('produk.destroy');
+
+// Endpoint API untuk praktikum deployment
+Route::get('/api/users', function () {
+    return \App\Models\User::all();
+});
