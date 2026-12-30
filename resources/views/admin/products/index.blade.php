@@ -40,7 +40,7 @@
     </div>
 
     <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; min-width:900px;">
+        <table style="width:100%; border-collapse:collapse; min-width:1050px;">
 
             <thead>
                 <tr style="background:#F6F7F9; text-align:left;">
@@ -49,6 +49,7 @@
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Nama Produk</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Kategori</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Merek</th>
+                    <th style="padding:14px 18px; font-size:12px; color:#687186;">Voucher</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Varian</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Berat</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687186;">Aksi</th>
@@ -58,6 +59,7 @@
             <tbody>
                 @forelse ($products as $product)
                 <tr style="border-top:1px solid #EEF0F4;">
+
                     <td style="padding:15px 18px; font-size:13px; color:#687186;">
                         {{ $loop->iteration }}
                     </td>
@@ -90,6 +92,21 @@
 
                     <td style="padding:15px 18px; font-size:13px; color:#687186;">
                         {{ $product->brand->name ?? '-' }}
+                    </td>
+
+                    <td style="padding:15px 18px; font-size:13px; color:#687186;">
+                        @if ($product->voucher)
+                        <span style="background:#EAF1F8; color:#456B9A; padding:5px 8px; border-radius:5px; font-size:11px; font-weight:600;">
+                            {{ $product->voucher->code }}
+                        </span>
+                        <div style="font-size:11px; color:#858DA0; margin-top:5px;">
+                            {{ $product->voucher->name }}
+                        </div>
+                        @else
+                        <span style="color:#A0A6B2; font-size:12px;">
+                            Tanpa Voucher
+                        </span>
+                        @endif
                     </td>
 
                     <td style="padding:15px 18px; font-size:13px; color:#687186;">
@@ -130,7 +147,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" style="padding:45px 20px; text-align:center;">
+                    <td colspan="9" style="padding:45px 20px; text-align:center;">
                         <div style="font-size:14px; color:#292D45; font-weight:600;">
                             Belum ada produk
                         </div>

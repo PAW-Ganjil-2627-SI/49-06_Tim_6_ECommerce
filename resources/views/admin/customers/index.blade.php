@@ -26,14 +26,25 @@
     </div>
 
     <div style="font-size:28px; font-weight:700; color:#292D45;">
-        {{ $customers->count() }}
+        {{ $customers->total() }}
     </div>
 </div>
 
-{{-- Notifikasi --}}
+{{-- Notifikasi sukses --}}
 @if(session('success'))
 <div style="background:#EAF1F8; color:#365A87; padding:13px 16px; border-radius:8px; margin-bottom:20px;">
     {{ session('success') }}
+</div>
+@endif
+
+{{-- Notifikasi error --}}
+@if($errors->any())
+<div style="background:#FCEAEA; color:#C0392B; padding:13px 16px; border-radius:8px; margin-bottom:20px;">
+    <ul style="margin:0; padding-left:20px;">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
 </div>
 @endif
 
@@ -44,18 +55,21 @@
         <h3 style="font-size:16px; font-weight:600; color:#292D45;">
             Daftar Pelanggan
         </h3>
+
         <p style="font-size:13px; color:#858DA0; margin-top:5px;">
             Informasi akun pelanggan yang telah melakukan registrasi.
         </p>
     </div>
 
     <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; min-width:850px;">
+        <table style="width:100%; border-collapse:collapse; min-width:950px;">
+
             <thead>
                 <tr style="background:#F6F7F9; text-align:left;">
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">No.</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">Nama Pelanggan</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">Email</th>
+                    <th style="padding:14px 18px; font-size:12px; color:#687386;">Jenis Kelamin</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">Jumlah Alamat</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">Tanggal Bergabung</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687386;">Aksi</th>
@@ -66,27 +80,49 @@
                 @forelse($customers as $customer)
                 <tr style="border-top:1px solid #E8EBF0;">
 
+                    {{-- Nomor --}}
                     <td style="padding:15px 18px; font-size:13px; color:#687386;">
-                        {{ $loop->iteration }}
+                        {{ $customers->firstItem() + $loop->index }}
                     </td>
 
+                    {{-- Nama --}}
                     <td style="padding:15px 18px; font-size:13px; font-weight:600; color:#292D45;">
                         {{ $customer->name }}
                     </td>
 
+                    {{-- Email --}}
                     <td style="padding:15px 18px; font-size:13px; color:#687386;">
                         {{ $customer->email }}
                     </td>
 
+                    {{-- Jenis Kelamin --}}
+                    <td style="padding:15px 18px;">
+                        @if($customer->jenis_kelamin === 'Laki-laki')
+                            <span style="display:inline-block; padding:5px 10px; background:#EAF1F8; color:#365A87; border-radius:5px; font-size:11px; font-weight:600;">
+                                Laki-laki
+                            </span>
+                        @elseif($customer->jenis_kelamin === 'Perempuan')
+                            <span style="display:inline-block; padding:5px 10px; background:#FCEAF2; color:#B04475; border-radius:5px; font-size:11px; font-weight:600;">
+                                Perempuan
+                            </span>
+                        @else
+                            <span style="font-size:12px; color:#858DA0;">
+                                -
+                            </span>
+                        @endif
+                    </td>
+
+                    {{-- Jumlah alamat --}}
                     <td style="padding:15px 18px; font-size:13px; color:#687386;">
                         {{ $customer->addresses_count }} alamat
                     </td>
 
+                    {{-- Tanggal bergabung --}}
                     <td style="padding:15px 18px; font-size:13px; color:#687386;">
-                        {{ $customer->created_at->format('d M Y') }}
+                        {{ $customer->created_at?->format('d M Y') ?? '-' }}
                     </td>
 
-                    {{-- Tombol Aksi --}}
+                    {{-- Aksi --}}
                     <td style="padding:15px 18px;">
                         <div style="display:flex; align-items:center; gap:7px;">
 
@@ -122,14 +158,23 @@
 
                 @empty
                 <tr>
-                    <td colspan="6" style="padding:35px 18px; text-align:center; color:#858DA0; font-size:13px;">
+                    <td colspan="7" style="padding:35px 18px; text-align:center; color:#858DA0; font-size:13px;">
                         Belum ada pelanggan yang terdaftar.
                     </td>
                 </tr>
                 @endforelse
             </tbody>
+
         </table>
     </div>
+
+    {{-- Pagination --}}
+    @if($customers->hasPages())
+    <div style="padding:18px 22px; border-top:1px solid #E8EBF0;">
+        {{ $customers->links() }}
+    </div>
+    @endif
+
 </div>
 
 @endsection

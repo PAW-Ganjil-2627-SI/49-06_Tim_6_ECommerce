@@ -8,8 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    // ======================================================
+    // MASS ASSIGNMENT
+    // ======================================================
+
     protected $fillable = [
         'brand_id',
+        'voucher_id',
         'name',
         'category',
         'description',
@@ -20,6 +25,10 @@ class Product extends Model
         'image',
         'is_active',
     ];
+
+    // ======================================================
+    // CASTING DATA
+    // ======================================================
 
     protected function casts(): array
     {
@@ -32,10 +41,27 @@ class Product extends Model
         ];
     }
 
+    // ======================================================
+    // RELASI BRAND
+    // ======================================================
+
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
     }
+
+    // ======================================================
+    // RELASI VOUCHER
+    // ======================================================
+
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class);
+    }
+
+    // ======================================================
+    // RELASI VARIAN PRODUK
+    // ======================================================
 
     public function variants(): HasMany
     {

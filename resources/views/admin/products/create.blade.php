@@ -57,6 +57,26 @@
             </div>
         </div>
 
+        {{-- Voucher Promo --}}
+        <div style="margin-top:18px;">
+            <label>Voucher Promo</label>
+            <select name="voucher_id"
+                style="width:100%; padding:11px; margin-top:7px; border:1px solid #DCE1E8; border-radius:7px; background:white;">
+
+                <option value="">Tanpa Voucher</option>
+
+                @foreach ($vouchers as $voucher)
+                <option value="{{ $voucher->id }}" @selected(old('voucher_id')==$voucher->id)>
+                    {{ $voucher->name }} ({{ $voucher->code }})
+                </option>
+                @endforeach
+            </select>
+
+            <small style="display:block; color:#858DA0; margin-top:7px;">
+                Pilih voucher promo yang ingin dikaitkan dengan produk.
+            </small>
+        </div>
+
         <div style="margin-top:18px;">
             <label>Deskripsi Produk</label>
             <textarea name="description" rows="4"

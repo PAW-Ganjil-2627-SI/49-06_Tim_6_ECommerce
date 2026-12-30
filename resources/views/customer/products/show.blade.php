@@ -18,6 +18,7 @@
         font-size: 12px;
         font-weight: 700;
         margin-bottom: 22px;
+        text-decoration: none;
     }
 
     .detail-grid {
@@ -83,6 +84,54 @@
         font-size: 22px;
         font-weight: 800;
         margin-bottom: 20px;
+    }
+
+    /* VOUCHER PRODUK */
+    .detail-voucher {
+        background: #EAF1F8;
+        border: 1px dashed #A9BED8;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 22px;
+    }
+
+    .detail-voucher-label {
+        display: block;
+        color: #456B9A;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .detail-voucher-code {
+        display: inline-block;
+        background: white;
+        color: #456B9A;
+        padding: 7px 11px;
+        border-radius: 5px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .5px;
+    }
+
+    .detail-voucher-discount {
+        color: #292D45;
+        font-size: 14px;
+        font-weight: 800;
+        margin-top: 9px;
+    }
+
+    .detail-voucher-minimum {
+        color: #858DA0;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .detail-voucher-expiry {
+        color: #858DA0;
+        font-size: 10px;
+        margin-top: 5px;
     }
 
     .detail-section-title {
@@ -196,6 +245,8 @@ $imageUrl = $imagePath
 : null;
 
 $lowestPrice = $product->variants->min('price');
+
+$productVoucher = $product->voucher;
 @endphp
 
 <div class="detail-wrapper">
@@ -227,12 +278,15 @@ $lowestPrice = $product->variants->min('price');
                 {{ $product->brand->name ?? 'Tanpa Brand' }}
             </div>
 
-            <h1 class="detail-title">{{ $product->name }}</h1>
+            <h1 class="detail-title">
+                {{ $product->name }}
+            </h1>
 
             <div class="detail-category">
                 Kategori: {{ $product->category ?: 'Tidak dikategorikan' }}
             </div>
 
+            {{-- HARGA PRODUK --}}
             <div class="detail-price">
                 @if($lowestPrice !== null)
                 Mulai Rp{{ number_format((float) $lowestPrice, 0, ',', '.') }}
@@ -241,13 +295,54 @@ $lowestPrice = $product->variants->min('price');
                 @endif
             </div>
 
-            <h3 class="detail-section-title">Deskripsi Produk</h3>
+            {{-- VOUCHER PRODUK --}}
+            @if($productVoucher && $productVoucher->isAvailable())
+            <div class="detail-voucher">
+
+                <span class="detail-voucher-label">
+                    🎟️ Voucher Khusus Produk
+                </span>
+
+                <span class="detail-voucher-code">
+                    {{ $productVoucher->code }}
+                </span>
+
+                <div class="detail-voucher-discount">
+                    @if($productVoucher->discount_type === 'percentage')
+                    Diskon {{ number_format($productVoucher->discount_value, 0) }}%
+                    @else
+                    Diskon Rp{{ number_format($productVoucher->discount_value, 0, ',', '.') }}
+                    @endif
+                </div>
+
+                <div class="detail-voucher-minimum">
+                    Minimal belanja:
+                    Rp{{ number_format($productVoucher->min_purchase, 0, ',', '.') }}
+                </div>
+
+                @if($productVoucher->ends_at)
+                <div class="detail-voucher-expiry">
+                    Berlaku sampai:
+                    {{ \Carbon\Carbon::parse($productVoucher->ends_at)->format('d M Y') }}
+                </div>
+                @endif
+
+            </div>
+            @endif
+
+            {{-- DESKRIPSI --}}
+            <h3 class="detail-section-title">
+                Deskripsi Produk
+            </h3>
 
             <p class="detail-description">
                 {{ $product->description ?: 'Belum ada deskripsi untuk produk ini.' }}
             </p>
 
-            <h3 class="detail-section-title">Pilihan Varian</h3>
+            {{-- VARIAN --}}
+            <h3 class="detail-section-title">
+                Pilihan Varian
+            </h3>
 
             @if($product->variants->count())
             <div style="overflow-x:auto;">
@@ -268,16 +363,20 @@ $lowestPrice = $product->variants->min('price');
                             <td>{{ $variant->sku ?: '-' }}</td>
                             <td>{{ $variant->color ?: '-' }}</td>
                             <td>{{ $variant->size ?: '-' }}</td>
+
                             <td class="variant-price">
                                 Rp{{ number_format((float) $variant->price, 0, ',', '.') }}
                             </td>
+
                             <td>
                                 @if($variant->stock > 0)
                                 <span class="stock-available">
                                     {{ $variant->stock }} tersedia
                                 </span>
                                 @else
-                                <span class="stock-empty">Habis</span>
+                                <span class="stock-empty">
+                                    Habis
+                                </span>
                                 @endif
                             </td>
                         </tr>
@@ -293,6 +392,7 @@ $lowestPrice = $product->variants->min('price');
 
             {{-- SPESIFIKASI --}}
             <div class="specification">
+
                 <div class="specification-item">
                     <span>Berat</span>
                     <strong>
@@ -314,6 +414,7 @@ $lowestPrice = $product->variants->min('price');
                     <span>Tinggi</span>
                     <strong>{{ $product->height_cm ?? '-' }} cm</strong>
                 </div>
+
             </div>
 
         </div>

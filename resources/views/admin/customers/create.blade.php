@@ -30,6 +30,18 @@
 
         <div style="padding:25px;">
 
+            {{-- Notifikasi Error --}}
+            @if($errors->any())
+                <div style="background:#FCEAEA; color:#C0392B; padding:13px 16px; border-radius:8px; margin-bottom:22px;">
+                    <strong style="font-size:13px;">Periksa kembali data yang dimasukkan.</strong>
+                    <ul style="margin:8px 0 0; padding-left:20px; font-size:12px;">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             {{-- Nama Lengkap --}}
             <div style="margin-bottom:22px;">
                 <label for="name" style="display:block; font-size:13px; font-weight:600; color:#292D45; margin-bottom:9px;">
@@ -43,12 +55,13 @@
                     value="{{ old('name') }}"
                     placeholder="Masukkan nama lengkap pelanggan"
                     required
+                    maxlength="255"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none;">
 
                 @error('name')
-                <small style="display:block; color:#DC3545; margin-top:7px;">
-                    {{ $message }}
-                </small>
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
                 @enderror
             </div>
 
@@ -65,12 +78,44 @@
                     value="{{ old('email') }}"
                     placeholder="contoh@email.com"
                     required
+                    maxlength="255"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none;">
 
                 @error('email')
-                <small style="display:block; color:#DC3545; margin-top:7px;">
-                    {{ $message }}
-                </small>
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
+            </div>
+
+            {{-- Jenis Kelamin --}}
+            <div style="margin-bottom:22px;">
+                <label for="jenis_kelamin" style="display:block; font-size:13px; font-weight:600; color:#292D45; margin-bottom:9px;">
+                    Jenis Kelamin <span style="color:#DC3545;">*</span>
+                </label>
+
+                <select
+                    id="jenis_kelamin"
+                    name="jenis_kelamin"
+                    required
+                    style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none; background:white; color:#292D45;">
+
+                    <option value="">-- Pilih Jenis Kelamin --</option>
+
+                    <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>
+                        Laki-laki
+                    </option>
+
+                    <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>
+                        Perempuan
+                    </option>
+
+                </select>
+
+                @error('jenis_kelamin')
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
                 @enderror
             </div>
 
@@ -86,12 +131,14 @@
                     name="password"
                     placeholder="Minimal 8 karakter"
                     required
+                    minlength="8"
+                    autocomplete="new-password"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none;">
 
                 @error('password')
-                <small style="display:block; color:#DC3545; margin-top:7px;">
-                    {{ $message }}
-                </small>
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
                 @enderror
             </div>
 
@@ -107,7 +154,15 @@
                     name="password_confirmation"
                     placeholder="Masukkan kembali password"
                     required
+                    minlength="8"
+                    autocomplete="new-password"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none;">
+
+                @error('password_confirmation')
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
             </div>
 
             {{-- Role --}}

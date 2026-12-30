@@ -1,3 +1,4 @@
+
 @extends('layouts.admin')
 
 @section('title', 'Edit Pelanggan')
@@ -20,7 +21,7 @@
 
         <ul style="margin:8px 0 0 18px; font-size:13px;">
             @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
+                <li>{{ $error }}</li>
             @endforeach
         </ul>
     </div>
@@ -59,8 +60,15 @@
                     name="name"
                     value="{{ old('name', $customer->name) }}"
                     placeholder="Masukkan nama pelanggan"
+                    maxlength="255"
                     required
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #D8DFE9; border-radius:8px; font-size:13px; color:#292D45; outline:none;">
+
+                @error('name')
+                    <small style="display:block; color:#C0392B; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
             </div>
 
             {{-- Email --}}
@@ -75,8 +83,15 @@
                     name="email"
                     value="{{ old('email', $customer->email) }}"
                     placeholder="Masukkan email pelanggan"
+                    maxlength="255"
                     required
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #D8DFE9; border-radius:8px; font-size:13px; color:#292D45; outline:none;">
+
+                @error('email')
+                    <small style="display:block; color:#C0392B; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
             </div>
 
             {{-- Password Baru --}}
@@ -90,8 +105,15 @@
                     id="password"
                     name="password"
                     placeholder="Masukkan password baru"
+                    minlength="8"
                     autocomplete="new-password"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #D8DFE9; border-radius:8px; font-size:13px; color:#292D45; outline:none;">
+
+                @error('password')
+                    <small style="display:block; color:#C0392B; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
 
                 <small style="display:block; color:#858DA0; font-size:12px; margin-top:8px;">
                     Kosongkan jika tidak ingin mengubah password. Password baru minimal 8 karakter.
@@ -109,6 +131,7 @@
                     id="password_confirmation"
                     name="password_confirmation"
                     placeholder="Ulangi password baru"
+                    minlength="8"
                     autocomplete="new-password"
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #D8DFE9; border-radius:8px; font-size:13px; color:#292D45; outline:none;">
             </div>
