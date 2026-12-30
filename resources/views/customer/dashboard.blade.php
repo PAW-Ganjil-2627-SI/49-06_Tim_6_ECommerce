@@ -336,6 +336,48 @@
         margin-top: 8px;
     }
 
+    /* VOUCHER PADA PRODUK */
+    .product-voucher {
+        margin-top: 10px;
+        padding: 9px;
+        background: #EAF1F8;
+        border: 1px dashed #A9BED8;
+        border-radius: 7px;
+    }
+
+    .product-voucher-label {
+        display: block;
+        color: #456B9A;
+        font-size: 9px;
+        font-weight: 800;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+    }
+
+    .product-voucher-code {
+        display: inline-block;
+        background: white;
+        color: #456B9A;
+        padding: 4px 7px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .4px;
+    }
+
+    .product-voucher-discount {
+        color: #292D45;
+        font-size: 11px;
+        font-weight: 700;
+        margin-top: 5px;
+    }
+
+    .product-voucher-minimum {
+        color: #858DA0;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
     .product-variant {
         color: #858DA0;
         font-size: 10px;
@@ -672,7 +714,6 @@
                     Layanan Pengiriman
                 </div>
 
-                {{-- Relasi yang benar adalah services() --}}
                 @forelse($courier->services as $service)
                 <div class="shipping-service-item">
                     <span>{{ $service->name }}</span>
@@ -728,6 +769,7 @@
         : null;
 
         $lowestPrice = $product->variants->min('price');
+        $productVoucher = $product->voucher;
         @endphp
 
         <div class="product-card">
@@ -759,6 +801,32 @@
                     Harga belum tersedia
                     @endif
                 </div>
+
+                {{-- VOUCHER PRODUK --}}
+                @if($productVoucher && $productVoucher->isAvailable())
+                <div class="product-voucher">
+                    <span class="product-voucher-label">
+                        🎟️ Voucher Produk
+                    </span>
+
+                    <span class="product-voucher-code">
+                        {{ $productVoucher->code }}
+                    </span>
+
+                    <div class="product-voucher-discount">
+                        @if($productVoucher->discount_type === 'percentage')
+                        Diskon {{ number_format($productVoucher->discount_value, 0) }}%
+                        @else
+                        Diskon Rp{{ number_format($productVoucher->discount_value, 0, ',', '.') }}
+                        @endif
+                    </div>
+
+                    <div class="product-voucher-minimum">
+                        Minimal belanja:
+                        Rp{{ number_format($productVoucher->min_purchase, 0, ',', '.') }}
+                    </div>
+                </div>
+                @endif
 
                 <div class="product-variant">
                     {{ $product->variants->count() }} varian tersedia

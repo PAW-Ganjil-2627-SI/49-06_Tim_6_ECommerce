@@ -5,19 +5,58 @@ namespace App\Http\Controllers;
 use App\Models\ShippingRate;
 use App\Models\ShippingService;
 use App\Models\ShippingZone;
+use App\Models\Voucher;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class ShippingRateController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $rates = ShippingRate::with([
+        // Task B: Ambil daftar voucher untuk dropdown filter
+        $vouchers = Voucher::orderBy('code')->get();
+
+        // Query dasar dengan eager loading relasi (termasuk voucher)
+        $query = ShippingRate::with([
             'service.courier',
             'zone',
-        ])->latest()->get();
+            'voucher',
+        ]);
 
-        return view('admin.shipping-rates.index', compact('rates'));
+        // Task B: Filter berdasarkan voucher_id jika dipilih
+        if ($request->filled('voucher_id')) {
+            if ($request->voucher_id === 'none') {
+                $query->whereNull('voucher_id');
+            } else {
+                $query->where('voucher_id', $request->voucher_id);
+            }
+        }
+
+        // Task A: Urutkan data yang belum punya voucher (NULL) di paling atas
+        $rates = $query
+            ->orderByRaw('voucher_id IS NOT NULL')
+            ->latest()
+            ->get();
+
+        // Task C: Hitung jumlah shipping rate per voucher (termasuk yang 0)
+        $countsByVoucher = ShippingRate::selectRaw('voucher_id, COUNT(*) as total')
+            ->groupBy('voucher_id')
+            ->pluck('total', 'voucher_id');
+
+        $voucherSummary = $vouchers->map(function ($voucher) use ($countsByVoucher) {
+            return [
+                'code' => $voucher->code,
+                'total' => $countsByVoucher[$voucher->id] ?? 0,
+            ];
+        });
+
+        $unassignedCount = $countsByVoucher[null] ?? 0;
+
+        return view('admin.shipping-rates.index', compact(
+            'rates',
+            'vouchers',
+            'voucherSummary',
+            'unassignedCount'
+        ));
     }
 
     public function create()
@@ -31,9 +70,12 @@ class ShippingRateController extends Controller
             ->orderBy('name')
             ->get();
 
+        $vouchers = Voucher::orderBy('code')->get();
+
         return view('admin.shipping-rates.create', compact(
             'services',
-            'zones'
+            'zones',
+            'vouchers'
         ));
     }
 
@@ -42,6 +84,7 @@ class ShippingRateController extends Controller
         $validated = $request->validate([
             'shipping_service_id' => ['required', 'exists:shipping_services,id'],
             'shipping_zone_id' => ['required', 'exists:shipping_zones,id'],
+            'voucher_id' => ['nullable', 'exists:vouchers,id'],
             'price' => ['required', 'numeric', 'min:0'],
             'estimated_days' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -70,7 +113,7 @@ class ShippingRateController extends Controller
 
     public function show(ShippingRate $shippingRate)
     {
-        $shippingRate->load(['service.courier', 'zone']);
+        $shippingRate->load(['service.courier', 'zone', 'voucher']);
 
         return view('admin.shipping-rates.show', compact('shippingRate'));
     }
@@ -83,10 +126,13 @@ class ShippingRateController extends Controller
 
         $zones = ShippingZone::orderBy('name')->get();
 
+        $vouchers = Voucher::orderBy('code')->get();
+
         return view('admin.shipping-rates.edit', compact(
             'shippingRate',
             'services',
-            'zones'
+            'zones',
+            'vouchers'
         ));
     }
 
@@ -95,6 +141,7 @@ class ShippingRateController extends Controller
         $validated = $request->validate([
             'shipping_service_id' => ['required', 'exists:shipping_services,id'],
             'shipping_zone_id' => ['required', 'exists:shipping_zones,id'],
+            'voucher_id' => ['nullable', 'exists:vouchers,id'],
             'price' => ['required', 'numeric', 'min:0'],
             'estimated_days' => ['nullable', 'integer', 'min:1'],
         ]);

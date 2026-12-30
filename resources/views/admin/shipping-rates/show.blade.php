@@ -104,6 +104,21 @@
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:18px;">
 
         <div>
+            <p style="font-size:11px; color:#858DA0;">Voucher</p>
+            <div style="margin-top:6px;">
+                @if ($shippingRate->voucher)
+                    <span style="background:#EAF1F8; color:#456B9A; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700; display:inline-block;">
+                        {{ $shippingRate->voucher->code }}
+                    </span>
+                @else
+                    <span style="background:#FFF8E6; color:#8A6300; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; display:inline-block;">
+                        Belum ditentukan
+                    </span>
+                @endif
+            </div>
+        </div>
+
+        <div>
             <p style="font-size:11px; color:#858DA0;">Estimasi Pengiriman</p>
             <p style="font-size:13px; font-weight:700; margin-top:6px;">
                 {{ $shippingRate->estimated_days ?? $shippingRate->service->estimated_days ?? '-' }} hari

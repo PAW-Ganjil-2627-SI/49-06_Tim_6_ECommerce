@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Manajemen Kurir')
-@section('breadcrumb', 'Manajemen Kurir')
+@section('title', 'Ekspedisi')
+@section('breadcrumb', 'Ekspedisi')
 
 @section('content')
 
 <div class="page-heading" style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;">
     <div>
-        <h1>Manajemen Kurir</h1>
-        <p>Kelola jasa ekspedisi yang tersedia di toko online.</p>
+        <h1>Ekspedisi</h1>
+        <p>Kelola jasa ekspedisi dan admin penghubung pengiriman.</p>
     </div>
 
     <a href="{{ route('admin.couriers.create') }}"
@@ -23,48 +23,24 @@
 </div>
 @endif
 
-@if ($errors->any())
-<div style="background:#FCECEC; color:#C44747; padding:13px 16px; border-radius:8px; margin-bottom:20px; font-size:13px;">
-    Terdapat kesalahan pada data. Silakan periksa kembali.
-</div>
-@endif
-
-<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; margin-bottom:22px;">
-
-    <div style="background:white; padding:20px; border:1px solid #E8EBF0; border-radius:12px;">
-        <p style="font-size:12px; color:#858DA0; margin-bottom:8px;">Total Kurir</p>
-        <h2 style="font-size:25px;">{{ $couriers->count() }}</h2>
-    </div>
-
-    <div style="background:white; padding:20px; border:1px solid #E8EBF0; border-radius:12px;">
-        <p style="font-size:12px; color:#858DA0; margin-bottom:8px;">Kurir Aktif</p>
-        <h2 style="font-size:25px;">{{ $couriers->where('is_active', true)->count() }}</h2>
-    </div>
-
-    <div style="background:white; padding:20px; border:1px solid #E8EBF0; border-radius:12px;">
-        <p style="font-size:12px; color:#858DA0; margin-bottom:8px;">Total Layanan</p>
-        <h2 style="font-size:25px;">{{ $couriers->sum('services_count') }}</h2>
-    </div>
-
-</div>
-
 <div style="background:white; border:1px solid #E8EBF0; border-radius:12px; overflow:hidden;">
 
     <div style="padding:20px; border-bottom:1px solid #EEF0F3;">
-        <h3 style="font-size:15px;">Daftar Kurir</h3>
+        <h3 style="font-size:15px;">Daftar Ekspedisi</h3>
         <p style="font-size:12px; color:#858DA0; margin-top:5px;">
-            Informasi seluruh jasa ekspedisi yang terdaftar.
+            Ekspedisi yang belum memiliki admin penghubung ditampilkan paling atas.
         </p>
     </div>
 
     <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; min-width:700px;">
+        <table style="width:100%; border-collapse:collapse; min-width:900px;">
 
             <thead>
                 <tr style="background:#F8F9FB; text-align:left;">
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">NO</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">NAMA KURIR</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">KODE</th>
+                    <th style="padding:14px 18px; font-size:11px; color:#858DA0;">ADMIN PENGHUBUNG</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">LAYANAN</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">STATUS</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">AKSI</th>
@@ -79,17 +55,24 @@
                         {{ $index + 1 }}
                     </td>
 
-                    <td style="padding:15px 18px;">
-                        <div style="font-size:13px; font-weight:700;">
-                            {{ $courier->name }}
-                        </div>
-                        <div style="font-size:11px; color:#858DA0; margin-top:4px;">
-                            {{ $courier->description ?: 'Tidak ada deskripsi' }}
-                        </div>
+                    <td style="padding:15px 18px; font-size:13px; font-weight:700;">
+                        {{ $courier->name }}
                     </td>
 
                     <td style="padding:15px 18px; font-size:12px;">
                         {{ $courier->code }}
+                    </td>
+
+                    <td style="padding:15px 18px; font-size:12px;">
+                        @if ($courier->admin)
+                            <span style="background:#EAF1F8; color:#456B9A; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:700;">
+                                {{ $courier->admin->name }}
+                            </span>
+                        @else
+                            <span style="background:#FFF8E6; color:#8A6300; padding:5px 10px; border-radius:6px; font-size:11px; font-weight:600;">
+                                Belum ditentukan
+                            </span>
+                        @endif
                     </td>
 
                     <td style="padding:15px 18px; font-size:12px;">
@@ -139,8 +122,8 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" style="padding:40px 20px; text-align:center;">
-                        <h3 style="font-size:14px; margin-bottom:7px;">Belum Ada Data Kurir</h3>
+                    <td colspan="7" style="padding:40px 20px; text-align:center;">
+                        <h3 style="font-size:14px; margin-bottom:7px;">Belum Ada Ekspedisi</h3>
                         <p style="font-size:12px; color:#858DA0;">
                             Silakan tambahkan jasa ekspedisi terlebih dahulu.
                         </p>

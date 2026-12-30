@@ -27,6 +27,12 @@ use Illuminate\Support\Facades\Route;
 // ======================================================
 
 Route::get('/', function () {
+    if (Auth::check()) {
+        return Auth::user()->isAdmin()
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('customer.dashboard');
+    }
+
     return redirect()->route('login');
 });
 
@@ -67,8 +73,12 @@ Route::middleware('auth')->group(function () {
             abort(403, 'Kamu tidak memiliki akses ke halaman pelanggan.');
         }
 
-        // Mengambil produk aktif
-        $products = Product::with(['brand', 'variants'])
+        // Mengambil produk aktif beserta brand, varian, dan voucher
+        $products = Product::with([
+            'brand',
+            'variants',
+            'voucher'
+        ])
             ->where('is_active', true)
             ->latest()
             ->get();
@@ -120,9 +130,11 @@ Route::middleware('auth')->group(function () {
 
         abort_unless($product->is_active, 404);
 
+        // Mengambil relasi produk termasuk voucher
         $product->load([
             'brand',
-            'variants'
+            'variants',
+            'voucher'
         ]);
 
         return view('customer.products.show', compact('product'));
@@ -239,43 +251,36 @@ Route::middleware('auth')
         // MANAJEMEN PELANGGAN
         // ==================================================
 
-        // Daftar pelanggan
         Route::get('/customers', [
             CustomerController::class,
             'index'
         ])->name('customers.index');
 
-        // Form tambah pelanggan
         Route::get('/customers/create', [
             CustomerController::class,
             'create'
         ])->name('customers.create');
 
-        // Simpan pelanggan baru
         Route::post('/customers', [
             CustomerController::class,
             'store'
         ])->name('customers.store');
 
-        // Detail pelanggan
         Route::get('/customers/{customer}', [
             CustomerController::class,
             'show'
         ])->name('customers.show');
 
-        // Form edit pelanggan
         Route::get('/customers/{customer}/edit', [
             CustomerController::class,
             'edit'
         ])->name('customers.edit');
 
-        // Perbarui data pelanggan
         Route::put('/customers/{customer}', [
             CustomerController::class,
             'update'
         ])->name('customers.update');
 
-        // Hapus pelanggan
         Route::delete('/customers/{customer}', [
             CustomerController::class,
             'destroy'

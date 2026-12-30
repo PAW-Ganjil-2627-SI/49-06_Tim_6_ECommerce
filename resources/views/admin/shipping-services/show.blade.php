@@ -98,13 +98,14 @@
     </div>
 
     <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; min-width:650px;">
+        <table style="width:100%; border-collapse:collapse; min-width:750px;">
             <thead>
                 <tr style="background:#F8F9FB; text-align:left;">
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">NO</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">ZONA</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">PROVINSI</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">KOTA</th>
+                    <th style="padding:14px 18px; font-size:11px; color:#858DA0;">VOUCHER</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">TARIF</th>
                     <th style="padding:14px 18px; font-size:11px; color:#858DA0;">ESTIMASI</th>
                 </tr>
@@ -129,6 +130,18 @@
                         {{ $rate->zone->city ?? '-' }}
                     </td>
 
+                    <td style="padding:15px 18px; font-size:12px;">
+                        @if ($rate->voucher)
+                            <span style="background:#EAF1F8; color:#456B9A; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700;">
+                                {{ $rate->voucher->code }}
+                            </span>
+                        @else
+                            <span style="color:#8A6300; background:#FFF8E6; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:600;">
+                                Belum ditentukan
+                            </span>
+                        @endif
+                    </td>
+
                     <td style="padding:15px 18px; font-size:12px; font-weight:700;">
                         Rp{{ number_format((float) $rate->price, 0, ',', '.') }}
                     </td>
@@ -139,7 +152,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" style="padding:35px 20px; text-align:center;">
+                    <td colspan="7" style="padding:35px 20px; text-align:center;">
                         <p style="font-size:13px; font-weight:700;">
                             Belum Ada Tarif Pengiriman
                         </p>

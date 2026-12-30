@@ -60,6 +60,33 @@
             @enderror
         </div>
 
+        {{-- Tambahan Dropdown Voucher (Opsional) --}}
+        <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:12px; font-weight:700; margin-bottom:8px;">
+                Voucher (Opsional)
+            </label>
+
+            <select name="voucher_id"
+                style="width:100%; padding:12px; border:1px solid #DDE1E8; border-radius:8px;">
+                <option value="">-- Tidak Menggunakan Voucher --</option>
+
+                @foreach ($vouchers as $voucher)
+                <option value="{{ $voucher->id }}"
+                    {{ old('voucher_id', $shippingRate->voucher_id) == $voucher->id ? 'selected' : '' }}>
+                    {{ $voucher->code }}
+                </option>
+                @endforeach
+            </select>
+
+            <small style="display:block; color:#858DA0; margin-top:6px;">
+                Kosongkan jika tarif ini tidak terhubung dengan voucher mana pun.
+            </small>
+
+            @error('voucher_id')
+            <small style="color:#C44747;">{{ $message }}</small>
+            @enderror
+        </div>
+
         <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px;">
 
             <div>

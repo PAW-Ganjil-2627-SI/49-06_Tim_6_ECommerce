@@ -3,14 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Courier;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CourierController extends Controller
 {
     public function index()
     {
-        $couriers = Courier::withCount('services')
+        $couriers = Courier::with('admin')
+            ->withCount('services')
+            // Tantangan A: data yang user_id-nya NULL (Belum ditentukan) ditaruh paling atas
+            ->orderByRaw('CASE WHEN user_id IS NULL THEN 0 ELSE 1 END ASC')
             ->latest()
             ->get();
 
@@ -19,13 +22,18 @@ class CourierController extends Controller
 
     public function create()
     {
-        return view('admin.couriers.create');
+        $admins = User::where('role', 'admin')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.couriers.create', compact('admins'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:couriers,name'],
+            'user_id' => ['nullable', 'exists:users,id'],
+            'name' => ['required', 'string', 'max:255'],
             'code' => ['required', 'string', 'max:20', 'unique:couriers,code'],
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
@@ -39,21 +47,26 @@ class CourierController extends Controller
 
     public function show(Courier $courier)
     {
-        $courier->load('services.rates.zone');
+        $courier->load(['admin', 'services']);
 
         return view('admin.couriers.show', compact('courier'));
     }
 
     public function edit(Courier $courier)
     {
-        return view('admin.couriers.edit', compact('courier'));
+        $admins = User::where('role', 'admin')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.couriers.edit', compact('courier', 'admins'));
     }
 
     public function update(Request $request, Courier $courier)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', Rule::unique('couriers', 'name')->ignore($courier->id)],
-            'code' => ['required', 'string', 'max:20', Rule::unique('couriers', 'code')->ignore($courier->id)],
+            'user_id' => ['nullable', 'exists:users,id'],
+            'name' => ['required', 'string', 'max:255'],
+            'code' => ['required', 'string', 'max:20', 'unique:couriers,code,' . $courier->id],
             'description' => ['nullable', 'string'],
             'is_active' => ['required', 'boolean'],
         ]);
@@ -61,7 +74,7 @@ class CourierController extends Controller
         $courier->update($validated);
 
         return redirect()->route('admin.couriers.index')
-            ->with('success', 'Data kurir berhasil diperbarui.');
+            ->with('success', 'Kurir berhasil diperbarui.');
     }
 
     public function destroy(Courier $courier)
@@ -71,4 +84,4 @@ class CourierController extends Controller
         return redirect()->route('admin.couriers.index')
             ->with('success', 'Kurir berhasil dihapus.');
     }
-}
+}  

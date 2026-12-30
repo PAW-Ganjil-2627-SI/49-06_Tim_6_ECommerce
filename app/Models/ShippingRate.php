@@ -10,6 +10,7 @@ class ShippingRate extends Model
     protected $fillable = [
         'shipping_service_id',
         'shipping_zone_id',
+        'voucher_id',
         'price',
         'estimated_days',
     ];
@@ -30,5 +31,10 @@ class ShippingRate extends Model
     public function zone(): BelongsTo
     {
         return $this->belongsTo(ShippingZone::class, 'shipping_zone_id');
+    }
+
+    public function voucher(): BelongsTo
+    {
+        return $this->belongsTo(Voucher::class, 'voucher_id');
     }
 }
