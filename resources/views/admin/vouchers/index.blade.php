@@ -54,22 +54,68 @@ $inactiveVouchers = $totalVouchers - $activeVouchers;
 
 </div>
 
+{{-- Tantangan C: Ringkasan jumlah voucher per brand (termasuk 0) --}}
+<div style="background:white; border:1px solid #E8EBF0; border-radius:12px; padding:14px 18px; margin-bottom:18px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <span style="font-size:12px; font-weight:600; color:#687086; margin-right:4px;">Jumlah Voucher per Brand:</span>
+    @foreach($brandCounts ?? collect() as $brand)
+        <span style="background:#F6F7F9; color:#292D45; padding:6px 10px; border-radius:8px; font-size:12px;">
+            {{ $brand->name }}: <strong>{{ $brand->vouchers_count }}</strong>
+        </span>
+    @endforeach
+</div>
+
 <div style="background:white; border:1px solid #E8EBF0; border-radius:12px; overflow:hidden;">
 
-    <div style="padding:20px; border-bottom:1px solid #E8EBF0;">
-        <h3 style="font-size:16px; color:#292D45; margin:0;">Daftar Voucher</h3>
-        <p style="font-size:12px; color:#858DA0; margin-top:5px;">
-            Seluruh voucher yang terdaftar di toko.
-        </p>
+    <div style="padding:20px; border-bottom:1px solid #E8EBF0; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div>
+            <h3 style="font-size:16px; color:#292D45; margin:0;">Daftar Voucher</h3>
+            <p style="font-size:12px; color:#858DA0; margin-top:5px;">
+                Seluruh voucher yang terdaftar di toko.
+            </p>
+        </div>
+
+        {{-- Mode cepat latihan A / B / C --}}
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            @foreach(['a' => 'Mode A (Null Atas)', 'b' => 'Mode B (Filter)', 'c' => 'Mode C (Hitung)'] as $m => $label)
+                <a href="{{ route('admin.vouchers.index', ['mode' => $m, 'brand_id' => $brandId ?? null]) }}"
+                    style="padding:6px 10px; border-radius:7px; font-size:12px; text-decoration:none; font-weight:600; {{ ($mode ?? 'a') === $m ? 'background:#456B9A; color:#fff;' : 'background:#F6F7F9; color:#687086;' }}">
+                    {{ $label }}
+                </a>
+            @endforeach
+        </div>
     </div>
 
+    {{-- Tantangan B: Filter dropdown + reset --}}
+    <form method="GET" action="{{ route('admin.vouchers.index') }}"
+        style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:14px 20px; border-bottom:1px solid #E8EBF0; background:#FAFBFC;">
+        <input type="hidden" name="mode" value="{{ $mode ?? 'b' }}">
+
+        <select name="brand_id" style="padding:8px 12px; border:1px solid #D5DAE2; border-radius:8px; font-size:13px; background:white;">
+            <option value="">Semua Brand</option>
+            @foreach($brands ?? collect() as $brand)
+                <option value="{{ $brand->id }}" {{ (string) ($brandId ?? '') === (string) $brand->id ? 'selected' : '' }}>
+                    {{ $brand->name }}
+                </option>
+            @endforeach
+        </select>
+
+        <button type="submit" style="background:#456B9A; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
+            Saring
+        </button>
+
+        <a href="{{ route('admin.vouchers.index', ['mode' => $mode ?? 'b']) }}" style="font-size:13px; color:#687086; text-decoration:none;">
+            Tampilkan semua
+        </a>
+    </form>
+
     <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; min-width:850px;">
+        <table style="width:100%; border-collapse:collapse; min-width:940px;">
 
             <thead>
                 <tr style="background:#F6F7F9; text-align:left;">
                     <th style="padding:14px 18px; font-size:12px; color:#687086;">Voucher</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687086;">Kode</th>
+                    <th style="padding:14px 18px; font-size:12px; color:#687086;">Brand</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687086;">Diskon</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687086;">Periode</th>
                     <th style="padding:14px 18px; font-size:12px; color:#687086;">Penggunaan</th>
@@ -97,6 +143,11 @@ $inactiveVouchers = $totalVouchers - $activeVouchers;
                         <span style="background:#EAF1F8; color:#456B9A; padding:6px 9px; border-radius:6px; font-size:12px; font-weight:700;">
                             {{ $voucher->code }}
                         </span>
+                    </td>
+
+                    {{-- Tantangan A: Tampilkan brand + fallback kosong --}}
+                    <td style="padding:15px 18px; font-size:12px; color:#292D45;">
+                        {{ $voucher->brand?->name ?? 'Belum ditentukan' }}
                     </td>
 
                     <td style="padding:15px 18px; font-size:12px; color:#292D45; font-weight:600;">
@@ -165,7 +216,7 @@ $inactiveVouchers = $totalVouchers - $activeVouchers;
                 @empty
 
                 <tr>
-                    <td colspan="7" style="padding:45px 20px; text-align:center;">
+                    <td colspan="8" style="padding:45px 20px; text-align:center;">
                         <div style="font-size:14px; font-weight:600; color:#292D45;">
                             Belum Ada Voucher
                         </div>

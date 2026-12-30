@@ -58,6 +58,28 @@
             </div>
 
             <div style="margin-bottom:18px;">
+                <label for="brand_id" style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">
+                    Brand (Opsional)
+                </label>
+
+                <select id="brand_id" name="brand_id"
+                    style="width:100%; padding:11px 13px; border:1px solid #DCE1E8; border-radius:8px; font-family:inherit; font-size:13px; background:white;">
+                    <option value="">-- Belum ditentukan --</option>
+                    @foreach(($brands ?? collect()) as $brand)
+    <option value="{{ data_get($brand, 'id') }}"
+        {{ (string) old('brand_id') === (string) data_get($brand, 'id') ? 'selected' : '' }}>
+        {{ data_get($brand, 'name') }}
+    </option>
+@endforeach
+                
+                </select>
+
+                @error('brand_id')
+                <small style="color:#C0392B;">{{ $message }}</small>
+                @enderror
+            </div>
+
+            <div style="margin-bottom:18px;">
                 <label style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">
                     Deskripsi
                 </label>
