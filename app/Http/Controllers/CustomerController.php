@@ -16,17 +16,48 @@ class CustomerController extends Controller
         abort_unless(Auth::check() && Auth::user()->role === 'admin', 403);
     }
 
-    // Menampilkan daftar pelanggan
-    public function index()
+    // Mengambil daftar admin untuk dropdown verifikator
+    private function getAdmins()
+    {
+        return User::where('role', 'admin')
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
+    }
+
+    // Menampilkan daftar pelanggan dan filter admin verifikator
+    public function index(Request $request)
     {
         $this->checkAdmin();
 
-        $customers = User::where('role', 'pelanggan')
-            ->withCount('addresses')
-            ->latest()
-            ->paginate(10);
+        $request->validate([
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'admin'),
+            ],
+        ]);
 
-        return view('admin.customers.index', compact('customers'));
+        $admins = $this->getAdmins();
+
+        $query = User::where('role', 'pelanggan')
+            ->with(['addresses', 'verifier'])
+            ->withCount('addresses');
+
+        // Menyaring pelanggan berdasarkan admin verifikator
+        if ($request->filled('user_id')) {
+            $query->where('user_id', $request->user_id);
+        }
+
+        $customers = $query
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.customers.index', compact(
+            'customers',
+            'admins'
+        ));
     }
 
     // Menampilkan form tambah pelanggan
@@ -34,7 +65,9 @@ class CustomerController extends Controller
     {
         $this->checkAdmin();
 
-        return view('admin.customers.create');
+        $admins = $this->getAdmins();
+
+        return view('admin.customers.create', compact('admins'));
     }
 
     // Menyimpan pelanggan baru
@@ -47,6 +80,11 @@ class CustomerController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'jenis_kelamin' => ['required', Rule::in(['Laki-laki', 'Perempuan'])],
             'password' => ['required', 'confirmed', Password::min(8)],
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'admin'),
+            ],
         ], [
             'name.required' => 'Nama pelanggan wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -57,6 +95,7 @@ class CustomerController extends Controller
             'password.required' => 'Password wajib diisi.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 8 karakter.',
+            'user_id.exists' => 'Admin verifikator yang dipilih tidak valid.',
         ]);
 
         User::create([
@@ -65,6 +104,7 @@ class CustomerController extends Controller
             'jenis_kelamin' => $validated['jenis_kelamin'],
             'password' => $validated['password'],
             'role' => 'pelanggan',
+            'user_id' => $validated['user_id'] ?? null,
         ]);
 
         return redirect()
@@ -79,7 +119,7 @@ class CustomerController extends Controller
 
         abort_unless($customer->role === 'pelanggan', 404);
 
-        $customer->load('addresses');
+        $customer->load(['addresses', 'verifier']);
 
         return view('admin.customers.show', compact('customer'));
     }
@@ -91,7 +131,12 @@ class CustomerController extends Controller
 
         abort_unless($customer->role === 'pelanggan', 404);
 
-        return view('admin.customers.edit', compact('customer'));
+        $admins = $this->getAdmins();
+
+        return view('admin.customers.edit', compact(
+            'customer',
+            'admins'
+        ));
     }
 
     // Memperbarui data pelanggan
@@ -115,6 +160,11 @@ class CustomerController extends Controller
                 'confirmed',
                 Password::min(8),
             ],
+            'user_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('users', 'id')->where('role', 'admin'),
+            ],
         ], [
             'name.required' => 'Nama pelanggan wajib diisi.',
             'email.required' => 'Email wajib diisi.',
@@ -124,11 +174,13 @@ class CustomerController extends Controller
             'jenis_kelamin.in' => 'Pilihan jenis kelamin tidak valid.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.min' => 'Password minimal 8 karakter.',
+            'user_id.exists' => 'Admin verifikator yang dipilih tidak valid.',
         ]);
 
         $customer->name = $validated['name'];
         $customer->email = $validated['email'];
         $customer->jenis_kelamin = $validated['jenis_kelamin'];
+        $customer->user_id = $validated['user_id'] ?? null;
 
         // Password hanya diubah jika kolom diisi
         if (!empty($validated['password'])) {

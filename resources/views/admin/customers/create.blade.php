@@ -101,14 +101,8 @@
                     style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none; background:white; color:#292D45;">
 
                     <option value="">-- Pilih Jenis Kelamin --</option>
-
-                    <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>
-                        Laki-laki
-                    </option>
-
-                    <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>
-                        Perempuan
-                    </option>
+                    <option value="Laki-laki" {{ old('jenis_kelamin') == 'Laki-laki' ? 'selected' : '' }}>Laki-laki</option>
+                    <option value="Perempuan" {{ old('jenis_kelamin') == 'Perempuan' ? 'selected' : '' }}>Perempuan</option>
 
                 </select>
 
@@ -117,6 +111,38 @@
                         {{ $message }}
                     </small>
                 @enderror
+            </div>
+
+            {{-- Admin Verifikator --}}
+            <div style="margin-bottom:22px;">
+                <label for="user_id" style="display:block; font-size:13px; font-weight:600; color:#292D45; margin-bottom:9px;">
+                    Admin Verifikator
+                </label>
+
+                <select
+                    id="user_id"
+                    name="user_id"
+                    style="width:100%; box-sizing:border-box; padding:12px 14px; border:1px solid #DCE1E8; border-radius:8px; font-size:13px; outline:none; background:white; color:#292D45;">
+
+                    <option value="">-- Pilih Admin Verifikator --</option>
+
+                    @foreach($admins as $admin)
+                        <option value="{{ $admin->id }}" {{ old('user_id') == $admin->id ? 'selected' : '' }}>
+                            {{ $admin->name }}
+                        </option>
+                    @endforeach
+
+                </select>
+
+                @error('user_id')
+                    <small style="display:block; color:#DC3545; margin-top:7px;">
+                        {{ $message }}
+                    </small>
+                @enderror
+
+                <small style="display:block; color:#858DA0; margin-top:8px; font-size:12px;">
+                    Pilih admin yang bertanggung jawab memverifikasi pelanggan.
+                </small>
             </div>
 
             {{-- Password --}}
